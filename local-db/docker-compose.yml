@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16
+    container_name: finale-db
+    environment:
+      POSTGRES_DB: finale_local
+      POSTGRES_USER: finale
+      POSTGRES_PASSWORD: finale
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      - finale-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U finale -d finale_local" ]
+      interval: 3s
+      retries: 20
+
+  flyway:
+    image: flyway/flyway:11
+    container_name: finale-flyway
+    command: migrate
+    environment:
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_URL: jdbc:postgresql://db:5432/finale_local
+      FLYWAY_USER: finale
+      FLYWAY_PASSWORD: finale
+      FLYWAY_CLEAN_DISABLED: "true"
+    volumes:
+      - ../db/migration:/flyway/sql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  finale-db-data:
