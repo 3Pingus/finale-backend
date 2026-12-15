@@ -1,0 +1,6 @@
+# 이 파일을 복사해 application-local.yml로 이름을 바꾸고 값을 채우세요.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/finale_local
+    username: YOUR_DB_USERNAME
+    password: YOUR_DB_PASSWORD
